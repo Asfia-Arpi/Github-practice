@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f2f6fa;
+        }
+        header {
+            background: #3a73d9;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h2 { margin-top: 0; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3a73d9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background: #305fb5; }
+        .summary-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef3ff;
+            border-radius: 10px;
+        }
+        .expense-list {
+            margin-top: 20px;
+        }
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3a73d9;
+        }
+    </style>
+</head>
+<body>
+    <header>Financial Tracker</header>
+
+    <div class="container">
+        <h2>Add Expense</h2>
+        <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="desc" placeholder="e.g. Lunch, Bus Fare" />
+        </div>
+        <div class="form-group">
+            <label>Amount</label>
+            <input type="number" id="amount" />
+        </div>
+        <div class="form-group">
+            <label>Category</label>
+            <select id="category">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Shopping</option>
+                <option>Health</option>
+                <option>Others</option>
+            </select>
+        </div>
+        <button onclick="addExpense()">Add Expense</button>
+
+        <div class="summary-box">
+            <h3>Total Spent: ৳<span id="total">0</span></h3>
+        </div>
+
+        <div class="expense-list" id="list"></div>
+    </div>
+
+    <script>
+        let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+        updateUI();
+
+        function addExpense() {
+            const desc = document.getElementById("desc").value;
+            const amount = parseFloat(document.getElementById("amount").value);
+            const category = document.getElementById("category").value;
+
+            if (!desc || !amount) {
+                alert("Please enter description and amount!");
+                return;
+            }
+
+            const expense = { desc, amount, category };
+            expenses.push(expense);
+            localStorage.setItem("expenses", JSON.stringify(expenses));
+
+            document.getElementById("desc").value = "";
+            document.getElementById("amount").value = "";
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const list = document.getElementById("list");
+            list.innerHTML = "";
+
+            let total = 0;
+
+            expenses.forEach((exp, index) => {
+                total += exp.amount;
+
+                const div = document.createElement("div");
+                div.className = "expense-item";
+                div.innerHTML = `
+                    <span><strong>${exp.desc}</strong> <br> <small>${exp.category}</small></span>
+                    <span>৳${exp.amount}</span>
+                `;
+
+                list.appendChild(div);
+            });
+
+            document.getElementById("total").innerText = total;
+        }
+    </script>
+</body>
+</html>
